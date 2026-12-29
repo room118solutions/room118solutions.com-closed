@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Checks that every local file the page refers to exists in public/.
+# Checks that every local file the page refers to exists in public/, and that
+# none of those references start with "/" (the site must also work under a
+# path such as /room118solutions.com-closed/).
 # Runs before each deploy; run it by hand with: bin/check
 set -euo pipefail
 
@@ -7,20 +9,31 @@ cd "$(dirname "$0")/../public"
 
 refs=$(
   {
-    grep -oE '(href|src)="/[^"#?]*"' index.html | sed -E 's/^[a-z]+="//; s/"$//' || true
-    grep -oE 'srcset="[^"]*"' index.html | grep -oE '/[^ ,"]+' || true
-    grep -oE 'content="https://room118solutions\.com/[^"]+"' index.html | sed -E 's|^content="https://room118solutions\.com||; s/"$//' || true
-    grep -oE 'url\("?/[^")]+' css/site.css | sed -E 's/^url\("?//' || true
+    # href and src values, leaving out full URLs, mailto: links and fragments
+    grep -oE '(href|src)="[^"]+"' index.html | sed -E 's/^[a-z]+="//; s/"$//' \
+      | grep -vE '^([a-z][a-z0-9+.-]*:|//|#)' || true
+    # the URL of each srcset candidate
+    grep -oE 'srcset="[^"]*"' index.html | sed -E 's/^srcset="//; s/"$//' \
+      | tr ',' '\n' | awk '{ print $1 }' || true
+    # full links back to this site (the social share image)
+    grep -oE 'content="https://room118solutions\.com/[^"]+"' index.html \
+      | sed -E 's|^content="https://room118solutions\.com/||; s/"$//' || true
+    # url() values in the stylesheet, which are relative to css/
+    grep -oE 'url\("?[^")]+' css/site.css | sed -E 's/^url\("?//' \
+      | sed -E 's|^([^/])|css/\1|' || true
   } | sort -u
 )
 
-missing=0
+failed=0
 count=0
 for ref in $refs; do
   count=$((count + 1))
-  if [ ! -f "${ref#/}" ]; then
-    echo "Missing file: public$ref"
-    missing=1
+  if [ "${ref#/}" != "$ref" ]; then
+    echo "Path starts with \"/\": $ref (use a relative path)"
+    failed=1
+  elif [ ! -f "$ref" ]; then
+    echo "Missing file: public/$ref"
+    failed=1
   fi
 done
 
@@ -29,7 +42,7 @@ if [ "$count" -eq 0 ]; then
   exit 1
 fi
 
-if [ "$missing" -ne 0 ]; then
+if [ "$failed" -ne 0 ]; then
   exit 1
 fi
 

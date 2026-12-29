@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Assembles the published site in _site/.
+#
+#   bin/build [base-path]
+#
+# base-path is where the site is served from: empty for a domain root
+# (room118solutions.com), or e.g. /room118solutions.com-closed for the
+# github.io project address. The deploy workflow passes it in.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+base="${1:-}"
+
+rm -rf _site
+cp -R public _site
+
+# GitHub Pages serves 404.html for any address it does not recognise. Make it
+# the closing notice, so old links and bookmarks land on it. The <base> tag
+# lets the page's relative paths resolve from any old address, however deep.
+sed "s|<head>|<head><base href=\"${base}/\">|" public/index.html > _site/404.html
+
+if ! grep -q "<base href=\"${base}/\">" _site/404.html; then
+  echo "Could not add the <base> tag to 404.html."
+  exit 1
+fi
+
+echo "Built _site/ for base path \"${base}/\"."

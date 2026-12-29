@@ -1,57 +1,60 @@
 # room118solutions.com (closed)
 
 The page that replaces room118solutions.com now that Room 118 Solutions has
-closed: a thank-you to our clients and contact details for Chris and Jim.
+closed: a thank-you to our clients and contact details for Jim and Chris.
 
-It is one hand-written HTML page with one stylesheet. There is no build step
-and there are no dependencies, so nothing here needs maintenance.
+It is one hand-written HTML page with one stylesheet and no dependencies, so
+nothing here needs maintenance. It is published with GitHub Pages.
 
 ## Layout
 
-    public/                 everything that gets published
+    public/                 the site
       index.html            the page (all of the copy lives here)
       css/site.css          styles
       img/                  logo and social share image
       fonts/                Crimson Pro and Libre Franklin (SIL Open Font License)
-      _headers              Cloudflare Pages response headers
     bin/check               checks that every file the page refers to exists
-    .github/workflows/      deploy to Cloudflare Pages on pushes to main
+    bin/build               assembles the published site in _site/
+    .github/workflows/      deploy to GitHub Pages on pushes to main
 
 ## Preview locally
 
     cd public && python3 -m http.server 8118
 
-Then open http://localhost:8118/. Asset paths are absolute (`/css/site.css`),
-so open it through a server like this, not as a file.
+Then open http://localhost:8118/.
 
 ## Deploying
 
 Every push to `main` runs `.github/workflows/deploy.yml`, which runs
-`bin/check` and publishes `public/` to the Cloudflare Pages project
-`room118solutions-com`. The workflow creates that project the first time it
-runs.
+`bin/check`, then `bin/build`, and publishes `_site/` to GitHub Pages.
 
 One-time setup:
 
-1. In Cloudflare, create an API token with the **Account → Cloudflare Pages →
-   Edit** permission (My Profile → API Tokens → Create Token → Custom token).
-2. Add two repository secrets (Settings → Secrets and variables → Actions):
-   - `CLOUDFLARE_API_TOKEN`: the token from step 1
-   - `CLOUDFLARE_ACCOUNT_ID`: the account ID shown on the Workers & Pages
-     overview page
-3. Push to `main` (or run the workflow by hand from the Actions tab). The site
-   comes up at `room118solutions-com.pages.dev`, or a close variant if that
-   name is taken.
-4. In the Pages project, open Custom domains and add `room118solutions.com`
-   and `www.room118solutions.com`. This is the step that switches the live
-   domain over from the old site.
+1. In the repository, open Settings → Pages and set **Source** to
+   **GitHub Actions**.
+2. Push to `main` (or run the workflow by hand from the Actions tab). The site
+   comes up at https://room118solutions.github.io/room118solutions.com-closed/.
+3. To switch the live domain over, in Settings → Pages set **Custom domain**
+   to `room118solutions.com`, then point DNS at GitHub:
+   - `room118solutions.com`: four `A` records, `185.199.108.153`,
+     `185.199.109.153`, `185.199.110.153` and `185.199.111.153`
+   - `www.room118solutions.com`: a `CNAME` record to
+     `room118solutions.github.io`
+4. Once GitHub has issued the certificate, tick **Enforce HTTPS** on the same
+   settings page. GitHub redirects `www` to the bare domain by itself.
+
+The custom domain is a repository setting. No `CNAME` file is needed when
+Pages is published from a workflow.
 
 ## Old URLs
 
-There is deliberately no `404.html`. Without one, Cloudflare Pages serves
-`index.html` for any path it does not recognise, so old links and bookmarks
-(blog posts, the About page) land on the closing notice. The canonical link in
-the page tells search engines these are all the same page.
+GitHub Pages serves `404.html` for any address it does not recognise.
+`bin/build` makes that file a copy of the closing notice, so old links and
+bookmarks (blog posts, the About page) land on it.
+
+Paths to the stylesheet, fonts and images are relative, so the page works both
+at the domain root and under the github.io project path. `bin/check` fails if
+one of them starts with `/`.
 
 ## Logo
 
