@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room 118 Solutions has closed</title>
+  <meta name="description" content="After nearly seventeen years, Room 118 Solutions has closed. A thank-you to our clients, and how to reach Jim Ryan and Chris Gunther.">
+  <link rel="canonical" href="https://room118solutions.com/">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#222222">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Room 118 Solutions">
+  <meta property="og:title" content="Room 118 Solutions has closed">
+  <meta property="og:description" content="After nearly seventeen years, we've closed our doors. Thank you to our clients.">
+  <meta property="og:url" content="https://room118solutions.com/">
+  <meta property="og:image" content="https://room118solutions.com/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Room 118 Solutions logo">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/crimson-pro-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <header class="hall hall--open">
+    <div class="wrap">
+      <img class="logo"
+           src="/img/logo-on-dark.png"
+           srcset="/img/logo-on-dark-720.webp 720w, /img/logo-on-dark.webp 1440w"
+           sizes="(min-width: 33rem) 30rem, calc(100vw - 3rem)"
+           width="1440" height="516"
+           alt="Room 118 Solutions, Web Development">
+      <h1><span>After nearly seventeen years,</span> <span>we&rsquo;ve closed our doors.</span></h1>
+    </div>
+  </header>
+
+  <main>
+    <section class="letter wrap" aria-labelledby="salutation">
+      <h2 id="salutation">To our clients,</h2>
+      <p>Thank you. For nearly seventeen years you trusted the two of us with your ideas, your businesses and your hardest problems. That trust is the reason Room 118 existed at all, and we never took it for granted.</p>
+      <p>Many of you worked with us for years. Along the way you became collaborators and friends as much as clients, and the work was better for it. We&rsquo;re proud of what we built together, and grateful for every project, large and small.</p>
+      <p>Room 118 Solutions is closed now, but we&rsquo;re both still around and always glad to hear from you. If you have a question about past work, or you&rsquo;d just like to say hello, write to either of us.</p>
+      <p class="signoff">With gratitude,<br><span class="signoff__names">Jim Ryan and Chris Gunther</span></p>
+    </section>
+
+    <section class="reach wrap" aria-labelledby="reach-heading">
+      <h2 id="reach-heading">Reach us directly</h2>
+      <ul class="people">
+        <li>
+          <h3>Jim Ryan</h3>
+          <a href="mailto:jim@storiedsoftware.com">jim@storiedsoftware.com</a>
+        </li>
+        <li>
+          <h3>Chris Gunther</h3>
+          <a href="mailto:chris@chrisgunther.net">chris@chrisgunther.net</a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="hall hall--closed">
+    <div class="wrap">
+      <!-- The doorway from the logo, drawn to the same proportions, with the door shut. -->
+      <div class="doorway" aria-hidden="true">
+        <span class="doorway__door"></span>
+        <span class="doorway__light"></span>
+        <span class="doorway__spill"></span>
+      </div>
+      <p class="fineprint">&copy; 2010&ndash;2026 Room 118 Solutions Inc.</p>
+    </div>
+  </footer>
+
+  <script>
+    // The door stands open until the footer is in view, then swings shut.
+    // Without this script (or with reduced motion) it is simply shut.
+    (function () {
+      var doorway = document.querySelector(".doorway");
+      if (!doorway || !("IntersectionObserver" in window)) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      doorway.classList.add("is-open");
+      var observer = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        observer.disconnect();
+        setTimeout(function () { doorway.classList.remove("is-open"); }, 350);
+      }, { threshold: 0.9 });
+      observer.observe(doorway);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Checks that every local file the page refers to exists in public/.
+# Runs before each deploy; run it by hand with: bin/check
+set -euo pipefail
+
+cd "$(dirname "$0")/../public"
+
+refs=$(
+  {
+    grep -oE '(href|src)="/[^"#?]*"' index.html | sed -E 's/^[a-z]+="//; s/"$//' || true
+    grep -oE 'srcset="[^"]*"' index.html | grep -oE '/[^ ,"]+' || true
+    grep -oE 'content="https://room118solutions\.com/[^"]+"' index.html | sed -E 's|^content="https://room118solutions\.com||; s/"$//' || true
+    grep -oE 'url\("?/[^")]+' css/site.css | sed -E 's/^url\("?//' || true
+  } | sort -u
+)
+
+missing=0
+count=0
+for ref in $refs; do
+  count=$((count + 1))
+  if [ ! -f "${ref#/}" ]; then
+    echo "Missing file: public$ref"
+    missing=1
+  fi
+done
+
+if [ "$count" -eq 0 ]; then
+  echo "No local references found in index.html; the check itself looks broken."
+  exit 1
+fi
+
+if [ "$missing" -ne 0 ]; then
+  exit 1
+fi
+
+echo "All $count local files referenced by the page exist."
